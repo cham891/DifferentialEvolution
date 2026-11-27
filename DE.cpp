@@ -19,11 +19,10 @@ void print_benchmark(const std::string& name, const DEResult& res) {
 }
 
 int main() {
-    // 1. Benchmark de paridad (Sphere D=2, NP=2048)
     {
         DEConfig cfg;
         cfg.generations = 20000;
-        cfg.np = 1024;
+        cfg.np = 256;
         cfg.dim = 128;
         cfg.F = 0.5f;
         cfg.cr = 0.8f;
@@ -42,7 +41,6 @@ int main() {
         print_benchmark(title, res);
     }
 
-    // 2. Benchmark No Separable en Alta Dimensión (Rosenbrock D=30, NP=512)
     {
         DEConfig cfg;
         cfg.generations = 15000;
@@ -54,6 +52,28 @@ int main() {
         cfg.ub = std::vector<float>(cfg.dim,  10.0f);
 
         DifferentialEvolutionEngine<Rosenbrock, ClampBounds> engine(cfg);
+        DEResult res = engine.solve();
+        std::string title = "Rosenbrock (D=";
+        title += std::to_string(cfg.dim);
+        title += ", NP=";
+        title += std::to_string(cfg.np);
+        title += ", g=";
+        title += std::to_string(cfg.generations);
+        title += ")";
+        print_benchmark(title, res);
+    }
+
+    {
+        DEConfig cfg;
+        cfg.generations = 15000;
+        cfg.np = 1024;
+        cfg.dim = 50;
+        cfg.F = 0.5f;
+        cfg.cr = 0.8f;
+        cfg.lb = std::vector<float>(cfg.dim, -5.0f);
+        cfg.ub = std::vector<float>(cfg.dim,  10.0f);
+
+        DifferentialEvolutionEngine<SumOfSquares, ClampBounds> engine(cfg);
         DEResult res = engine.solve();
         std::string title = "Rosenbrock (D=";
         title += std::to_string(cfg.dim);
